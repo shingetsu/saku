@@ -45,13 +45,15 @@ class Logger:
     def __init__(self, logdir, additional=None):
         self.logdir = logdir
         self.logfile = ''
+        self.symlink = os.path.join(self.logdir, 'current')
         self.output = None
         self.output2 = additional
         self.lastline = '\n'
 
     def write(self, msg):
         now = datetime.now()
-        newlog = os.path.join(self.logdir, now.strftime('%Y-%m-%d'))
+        newbase = now.strftime('%Y-%m-%d')
+        newlog = os.path.join(self.logdir, newbase)
         if self.lastline.endswith('\n'):
             msg = '%s<>%s' % (now.strftime('%Y-%m-%d %H:%M:%S'), msg)
         self.lastline = msg
@@ -61,10 +63,12 @@ class Logger:
         elif self.logfile == '':
             self.logfile = newlog
             self.output = opentext(self.logfile, 'a')
+            self._create_link(newbase)
         else:
             self.output.close()
             self.logfile = newlog
             self.output = opentext(self.logfile, 'a')
+            self._create_link(newbase)
 
         self.output.write(msg)
         self.output.flush()
@@ -77,6 +81,16 @@ class Logger:
 
     def close(self):
         pass
+
+    def _create_link(self, base):
+        try:
+            os.remove(self.symlink)
+        except FileNotFoundError as e:
+            pass
+        try:
+            os.symlink(base, self.symlink)
+        except OSError as e:
+            print(e)
 
 def setup():
     config.flags.append('light_cgi')
