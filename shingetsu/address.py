@@ -84,8 +84,23 @@ def remote_addr(env):
         ra = env['HTTP_X_FORWARDED_FOR'].split(',')[-1].strip()
     return RemoteAddress(ra)
 
-def host_has_addr(host, addr):
-    if host == addr:
+def is_valid_host_for_addr(host: str, addr: str) -> bool:
+    """Reports whether the given IP address is authorized
+       to claim the specified host name.
+
+    The host name should have the IP address.
+
+    Experiment: If the hostname does not have the IP address,
+    allow it if "node." + hostname has the IP address.
+    """
+    if _host_has_addr(host, addr):
+        return True
+    if _host_has_addr('node.' + host, addr):
+        return True
+    return False
+
+def _host_has_addr(host: str, addr: str) -> bool:
+    if _same_addr(host, addr):
         return True
     try:
         info = socket.getaddrinfo(host, 80, proto=socket.IPPROTO_TCP)
@@ -96,6 +111,16 @@ def host_has_addr(host, addr):
             ipaddr = i[4][0]
         except IndexError:
             continue
-        if addr == ipaddr:
+        if _same_addr(addr, ipaddr):
+            print('dns name match:', host, addr, ipaddr)
             return True
+        print('dns name mismatch:', host, addr, ipaddr)
     return False
+
+def _same_addr(ip1: str, ip2: str) -> bool:
+    if ip1 == ip2:
+        return True
+    try:
+        return ipaddress.ip_address(ip1) == ipaddress.ip_address(ip2)
+    except ValueError:
+        return False

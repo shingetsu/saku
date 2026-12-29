@@ -89,15 +89,24 @@ class AddressTest(unittest.TestCase):
         finally:
             config.use_x_forwarded_for = orig
 
-    def test_host_has_addr(self):
-        self.assertTrue(address.host_has_addr('192.0.2.1', '192.0.2.1'))
-        self.assertFalse(address.host_has_addr('192.0.2.1', '192.0.2.2'))
+    def test_is_valid_host_for_addr(self):
+        self.assertTrue(address.is_valid_host_for_addr('192.0.2.1', '192.0.2.1'))
+        self.assertFalse(address.is_valid_host_for_addr('192.0.2.1', '192.0.2.2'))
 
-        self.assertTrue(address.host_has_addr('node.shingetsu.info', '133.125.52.31'))
-        self.assertFalse(address.host_has_addr('node.shingetsu.info', '192.0.2.1'))
+        self.assertTrue(address.is_valid_host_for_addr('::1', '::1'))
+        self.assertTrue(address.is_valid_host_for_addr('0::1', '::1'))
+        self.assertTrue(address.is_valid_host_for_addr('2001:db8::1', '2001:db8::1'))
+        self.assertTrue(address.is_valid_host_for_addr('2001:db8:0::1', '2001:db8::1'))
+        self.assertFalse(address.is_valid_host_for_addr('2001:db8::1', '2001:db8::2'))
 
-        self.assertTrue(address.host_has_addr(
+        self.assertTrue(address.is_valid_host_for_addr('node.shingetsu.info', '133.125.52.31'))
+        self.assertTrue(address.is_valid_host_for_addr('shingetsu.info', '133.125.52.31'))
+        self.assertFalse(address.is_valid_host_for_addr('node.shingetsu.info', '192.0.2.1'))
+
+        self.assertTrue(address.is_valid_host_for_addr(
             'node.shingetsu.info', '2401:2500:204:1150:133:125:52:31'))
-        self.assertFalse(address.host_has_addr('node.shingetsu.info', '2002:db8::1'))
+        self.assertTrue(address.is_valid_host_for_addr(
+            'shingetsu.info', '2401:2500:204:1150:133:125:52:31'))
+        self.assertFalse(address.is_valid_host_for_addr('node.shingetsu.info', '2002:db8::1'))
 
-        self.assertFalse(address.host_has_addr('not.found.example.com', '192.0.2.1'))
+        self.assertFalse(address.is_valid_host_for_addr('not.found.example.com', '192.0.2.1'))
