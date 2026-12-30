@@ -5,3 +5,4 @@ saku.loneb.net:8000/server.cgi
 bbs.rep4649.freemyip.com:8001/server.cgi
 rep4649.ddo.jp:8000/server.cgi
 node.shingetsu.info:8000/server.cgi
+shingetsu-node.hama3.net:8000/server.cgi
