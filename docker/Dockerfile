@@ -1,4 +1,4 @@
-FROM python:3.15.2-slim@sha256:c4158543ecb725b99e57d129dfd43d761d4c43e4577b5e23326aabb223cf7f4e
+FROM python:3.15.3-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 
 RUN groupadd -g 1000 saku && \
     useradd -m -d /saku -s /bin/bash -u 1000 -g 1000 saku
@@ -10,6 +10,7 @@ USER saku:saku
 COPY Pipfile* ./
 RUN python -m pip install pipenv && \
     pipenv install && \
+    chmod -R +w .cache && \
     rm -Rf .cache
 
 USER root:root
